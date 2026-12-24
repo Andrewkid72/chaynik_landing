@@ -47,11 +47,37 @@
 
     /* Форма замовлення */
     .form-section h2 { font-size: 19px; text-align: center; margin-bottom: 14px; }
-    .field { margin-bottom: 12px; }
+    .field { position: relative; margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
     .field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
     .field input:focus, .field select:focus { border-color: #ff5722; }
     .field-hint { font-size: 12px; color: #777; margin-top: 4px; }
+
+    /* Кастомний список відділень */
+    .dropdown-list {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% - 18px);
+      max-height: 240px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #ff5722;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+      z-index: 50;
+    }
+    .dropdown-list.open { display: block; }
+    .dropdown-item {
+      padding: 10px 12px;
+      font-size: 13.5px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #fff3ee; }
+    .dropdown-empty { padding: 12px; font-size: 13px; color: #777; }
 
     /* Сповіщення */
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
@@ -132,15 +158,15 @@
             <datalist id="cityList"></datalist>
           </div>
 
-          <!-- Блок для Нової Пошти (випадаючий список + пошук за номером/вулицею) -->
+          <!-- Блок для Нової Пошти (кастомний пошук і випадаючий список) -->
           <div class="field" id="npBranchWrap">
             <label for="branchInput">Відділення або поштомат</label>
-            <input type="text" id="branchInput" list="branchList" placeholder="Оберіть зі списку або введіть номер (напр. 15)..." autocomplete="off" required />
-            <datalist id="branchList"></datalist>
+            <input type="text" id="branchInput" placeholder="Натисніть або введіть номер (напр. 4, 15)..." autocomplete="off" required />
+            <div id="branchDropdown" class="dropdown-list"></div>
             <div class="field-hint" id="branchHint">Спочатку введіть місто</div>
           </div>
 
-          <!-- Блок для Укрпошти (ручний ввід індексу/відділення) -->
+          <!-- Блок для Укрпошти -->
           <div class="field" id="ukrBranchWrap" style="display: none;">
             <label for="ukrBranchInput">Індекс або номер відділення Укрпошти</label>
             <input type="text" id="ukrBranchInput" placeholder="Наприклад: 61001, відділення №1" />
@@ -167,16 +193,17 @@
     const cityList = document.getElementById("cityList");
     const npBranchWrap = document.getElementById("npBranchWrap");
     const branchInput = document.getElementById("branchInput");
-    const branchList = document.getElementById("branchList");
+    const branchDropdown = document.getElementById("branchDropdown");
     const branchHint = document.getElementById("branchHint");
     const ukrBranchWrap = document.getElementById("ukrBranchWrap");
     const ukrBranchInput = document.getElementById("ukrBranchInput");
 
     const cityRefByName = new Map();
+    let currentCityRef = "";
     let currentWarehouses = [];
-    let debounceTimer = null;
+    let cityDebounce = null;
+    let branchDebounce = null;
 
-    // Словник популярних міст (якщо користувач пише російською)
     const RU_TO_UK_CITIES = [
       ["киев", "Київ"],
       ["харьков", "Харків"],
@@ -225,21 +252,55 @@
     function normalizeCityQuery(raw) {
       const lower = raw.trim().toLowerCase();
       for (const [ruPrefix, ukName] of RU_TO_UK_CITIES) {
-        if (lower.startsWith(ruPrefix)) {
-          return ukName;
-        }
+        if (lower.startsWith(ruPrefix)) return ukName;
       }
       return raw.trim();
     }
 
-    // Перемикання Нова Пошта / Укрпошта
+    function closeBranchDropdown() {
+      branchDropdown.classList.remove("open");
+    }
+
+    function openBranchDropdown() {
+      if (deliverySelect.value === "Нова Пошта") {
+        branchDropdown.classList.add("open");
+      }
+    }
+
+    function renderBranchDropdown(list) {
+      branchDropdown.innerHTML = "";
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "dropdown-empty";
+        empty.textContent = "Нічого не знайдено";
+        branchDropdown.appendChild(empty);
+        openBranchDropdown();
+        return;
+      }
+
+      const slice = list.slice(0, 80);
+      for (const w of slice) {
+        const item = document.createElement("div");
+        item.className = "dropdown-item";
+        item.textContent = w.Description;
+        item.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          branchInput.value = w.Description;
+          closeBranchDropdown();
+        });
+        branchDropdown.appendChild(item);
+      }
+      openBranchDropdown();
+    }
+
     deliverySelect.addEventListener("change", () => {
       cityInput.value = "";
       cityList.innerHTML = "";
       cityRefByName.clear();
-      branchInput.value = "";
-      branchList.innerHTML = "";
+      currentCityRef = "";
       currentWarehouses = [];
+      branchInput.value = "";
+      closeBranchDropdown();
 
       if (deliverySelect.value === "Нова Пошта") {
         npBranchWrap.style.display = "block";
@@ -270,27 +331,21 @@
       return Array.isArray(json.data) ? json.data : [];
     }
 
-    async function fetchNPWarehouses(cityRef) {
+    async function fetchNPWarehouses(cityRef, findByString = "") {
+      const props = { CityRef: cityRef, Page: "1", Limit: "500" };
+      if (findByString) props.FindByString = findByString;
+
       const res = await fetch(NP_PROXY_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           modelName: "Address",
           calledMethod: "getWarehouses",
-          methodProperties: { CityRef: cityRef, Page: "1", Limit: "500" }
+          methodProperties: props
         })
       });
       const json = await res.json();
       return Array.isArray(json.data) ? json.data : [];
-    }
-
-    function renderWarehouseOptions(list) {
-      branchList.innerHTML = "";
-      for (const w of list) {
-        const opt = document.createElement("option");
-        opt.value = w.Description;
-        branchList.appendChild(opt);
-      }
     }
 
     async function handleCityInput() {
@@ -300,10 +355,11 @@
       const query = normalizeCityQuery(rawQuery);
       cityList.innerHTML = "";
       cityRefByName.clear();
-      branchList.innerHTML = "";
       currentWarehouses = [];
+      closeBranchDropdown();
 
       if (query.length < 2) {
+        currentCityRef = "";
         branchHint.textContent = "Введіть мінімум 2 літери міста";
         return;
       }
@@ -326,45 +382,73 @@
           (cities[0] && cities[0].Ref);
 
         if (!matchedRef) {
+          currentCityRef = "";
           branchHint.textContent = "Місто не знайдено - спробуйте інший запис";
           return;
         }
 
+        currentCityRef = matchedRef;
         const warehouses = await fetchNPWarehouses(matchedRef);
-        if (!warehouses.length) {
-          branchHint.textContent = "Відділення не знайдено";
-          return;
-        }
-
         currentWarehouses = warehouses;
-        renderWarehouseOptions(warehouses);
-        branchHint.textContent = "Знайдено відділень: " + warehouses.length + ". Натисніть на поле або введіть номер (напр. 15)";
+        branchHint.textContent = warehouses.length
+          ? "Завантажено відділень: " + warehouses.length + ". Натисніть або введіть номер (напр. 4)"
+          : "Відділення не знайдено";
       } catch (err) {
         branchHint.textContent = "Помилка завантаження Нової Пошти";
       }
     }
 
     cityInput.addEventListener("input", () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(handleCityInput, 300);
+      clearTimeout(cityDebounce);
+      cityDebounce = setTimeout(handleCityInput, 300);
     });
 
-    // Локальна фільтрація відділень за номером або вулицею
-    branchInput.addEventListener("input", () => {
+    function filterLocalWarehouses(q) {
+      if (!q) return currentWarehouses;
+      const isDigits = /^\d+$/.test(q);
+      return currentWarehouses.filter((w) => {
+        const desc = (w.Description || "").toLowerCase();
+        const num = String(w.Number || "");
+        if (isDigits) {
+          return num === q || desc.includes("№" + q + " ") || desc.includes("№" + q + ":") || desc.includes("№" + q + "(");
+        }
+        return desc.includes(q);
+      });
+    }
+
+    branchInput.addEventListener("focus", () => {
       if (!currentWarehouses.length) return;
       const q = branchInput.value.trim().toLowerCase();
-      if (!q) {
-        renderWarehouseOptions(currentWarehouses);
-        return;
-      }
-      const filtered = currentWarehouses.filter(w =>
-        w.Description.toLowerCase().includes(q) ||
-        (w.Number && String(w.Number).includes(q))
-      );
-      renderWarehouseOptions(filtered.length ? filtered : currentWarehouses);
+      renderBranchDropdown(filterLocalWarehouses(q));
     });
 
-    // Відправка замовлення через /api/order на Vercel
+    branchInput.addEventListener("input", () => {
+      const q = branchInput.value.trim().toLowerCase();
+      const localMatches = filterLocalWarehouses(q);
+      renderBranchDropdown(localMatches);
+
+      if (!currentCityRef || !q) return;
+      clearTimeout(branchDebounce);
+      branchDebounce = setTimeout(async () => {
+        try {
+          const remote = await fetchNPWarehouses(currentCityRef, q);
+          if (remote.length) {
+            const byRef = new Map();
+            for (const w of currentWarehouses) byRef.set(w.Ref, w);
+            for (const w of remote) byRef.set(w.Ref, w);
+            currentWarehouses = Array.from(byRef.values());
+            renderBranchDropdown(filterLocalWarehouses(q));
+          }
+        } catch (err) {}
+      }, 250);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!npBranchWrap.contains(e.target)) {
+        closeBranchDropdown();
+      }
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
@@ -397,8 +481,9 @@
         statusBox.className = "status ok";
         statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв'яжемося з вами.";
         form.reset();
-        branchList.innerHTML = "";
+        currentCityRef = "";
         currentWarehouses = [];
+        closeBranchDropdown();
         branchHint.textContent = "Спочатку введіть місто";
         npBranchWrap.style.display = "block";
         ukrBranchWrap.style.display = "none";
