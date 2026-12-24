@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Замовити товар</title>
+  <title>Baza Domu — Електрочайник Rainberg RB-2314</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f4f5f7; color: #1a1a1a; line-height: 1.4; }
     .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.06); }
 
-    /* Бейдж акции */
+    /* Бейдж акції */
     .top-bar { background: #111; color: #fff; text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
     .top-bar span { color: #ffcc00; }
 
-    /* Фото товара */
+    /* Фото товару */
     .hero-img { width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover; background: #eee; }
 
-    /* Основной блок */
+    /* Основний блок */
     .content { padding: 18px 16px 28px; }
+    .brand-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #666; margin-bottom: 6px; }
     h1 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
     .subtitle { font-size: 14px; color: #555; margin-bottom: 16px; }
 
-    /* Цена */
+    /* Ціна */
     .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; background: #fff8e1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ffe082; }
     .price-old { font-size: 16px; color: #888; text-decoration: line-through; }
     .price-new { font-size: 28px; font-weight: 800; color: #e53935; }
@@ -30,23 +31,28 @@
     /* Кнопка */
     .btn { display: block; width: 100%; text-align: center; background: #ff5722; color: #fff; text-decoration: none; border: none; padding: 16px; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn:active { transform: scale(0.98); background: #e64a19; }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
-    /* Преимущества */
+    /* Переваги */
     .features { margin: 22px 0; display: grid; gap: 10px; }
     .feature { display: flex; align-items: flex-start; gap: 10px; background: #f8f9fa; padding: 12px; border-radius: 10px; font-size: 14px; }
     .feature-icon { font-size: 18px; line-height: 1.2; }
 
+    /* Короткі характеристики */
+    .specs { background: #f8f9fa; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 13.5px; color: #222; display: grid; gap: 6px; }
+    .specs-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+
     /* Доставка */
     .delivery { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 14px 0; margin-bottom: 22px; font-size: 13.5px; color: #333; display: grid; gap: 6px; }
 
-    /* Форма заказа */
+    /* Форма замовлення */
     .form-section h2 { font-size: 19px; text-align: center; margin-bottom: 14px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
-    .field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; }
+    .field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
     .field input:focus, .field select:focus { border-color: #ff5722; }
 
-    /* Уведомление */
+    /* Сповіщення */
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
     .status.ok { display: block; background: #e8f5e9; color: #2e7d32; }
     .status.err { display: block; background: #ffebee; color: #c62828; }
@@ -54,37 +60,42 @@
 </head>
 <body>
   <div class="container">
-    <div class="top-bar">🔥 ВІДПРАВКА В ДЕНЬ ЗАМОВЛЕННЯ • <span>ОПЛАТА ПРИ ОТРИМАННІ</span></div>
+    <div class="top-bar">Baza Domu • <span>ВІДПРАВКА В ДЕНЬ ЗАМОВЛЕННЯ</span></div>
 
-    <!-- Замени путь на своё фото -->
-    <img src="img/product.jpg" alt="Товар" class="hero-img" />
+    <img src="img/product.jpg" alt="Електрочайник Rainberg RB-2314" class="hero-img" />
 
     <div class="content">
-      <!-- Замени название и описание под нужный товар -->
-      <h1>Органайзер для круп на 6 секцій з кнопкою-дозатором</h1>
-      <p class="subtitle">Більше ніяких розірваних пакетів у шафці — натиснули кнопку і крупа одразу в мірному лотку.</p>
+      <div class="brand-tag">Baza Domu · Кухня та побут</div>
+      <h1>Електрочайник Rainberg RB-2314 (1.7 л, сірий)</h1>
+      <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання — практичний варіант на щодень.</p>
 
       <div class="price-box">
-        <span class="price-old">590 грн</span>
-        <span class="price-new">384 грн</span>
-        <span class="discount">-35%</span>
+        <span class="price-old">1 699 грн</span>
+        <span class="price-new">1 299 грн</span>
+        <span class="discount">-24%</span>
       </div>
 
       <a href="#order" class="btn">ЗАМОВИТИ ЗАРАЗ</a>
 
       <div class="features">
         <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div><b>6 прозорих секцій</b> — завжди видно залишок кожної крупи.</div>
+          <div class="feature-icon">🌡️</div>
+          <div><b>Термометр на корпусі</b> — видно температуру води без зайвих здогадок.</div>
         </div>
         <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div><b>Знімні перегородки</b> — налаштовуєте об’єм під себе (до 10 л).</div>
+          <div class="feature-icon">⚡</div>
+          <div><b>1850–2200 Вт і 1.7 л</b> — вистачає на кілька порцій чаю чи кави за цикл.</div>
         </div>
         <div class="feature">
-          <div class="feature-icon">✅</div>
-          <div><b>Кнопка-дозатор + лоток</b> — зручно насипати без ложок та сміття.</div>
+          <div class="feature-icon">🛡️</div>
+          <div><b>Металева колба та автовимкнення</b> — прихований диск, база 360° та індикатор роботи.</div>
         </div>
+      </div>
+
+      <div class="specs">
+        <div class="specs-title">Головне та комплектація</div>
+        <div><b>Модель:</b> Rainberg RB-2314, сірий, прихований нагрівальний диск</div>
+        <div><b>Комплект:</b> чайник, підставка 360° з кабелем, інструкція</div>
       </div>
 
       <div class="delivery">
@@ -100,14 +111,12 @@
             <label for="name">Ім’я та прізвище</label>
             <input type="text" id="name" placeholder="Наприклад: Іван Петренко" required />
           </div>
+
           <div class="field">
             <label for="phone">Номер телефону</label>
             <input type="tel" id="phone" placeholder="+380..." required />
           </div>
-          <div class="field">
-            <label for="city">Місто та відділення пошти</label>
-            <input type="text" id="city" placeholder="Харків, НП №15" required />
-          </div>
+
           <div class="field">
             <label for="delivery">Служба доставки</label>
             <select id="delivery">
@@ -115,6 +124,27 @@
               <option value="Укрпошта">Укрпошта</option>
             </select>
           </div>
+
+          <div class="field">
+            <label for="cityInput">Місто / населений пункт</label>
+            <input type="text" id="cityInput" list="cityList" placeholder="Почніть вводити місто (наприклад, Харків)..." autocomplete="off" required />
+            <datalist id="cityList"></datalist>
+          </div>
+
+          <!-- Блок для Нової Пошти (випадаючий список) -->
+          <div class="field" id="npBranchWrap">
+            <label for="branchSelect">Відділення або поштомат</label>
+            <select id="branchSelect" required>
+              <option value="">Спочатку оберіть місто</option>
+            </select>
+          </div>
+
+          <!-- Блок для Укрпошти (ручний ввід індексу/відділення) -->
+          <div class="field" id="ukrBranchWrap" style="display: none;">
+            <label for="ukrBranchInput">Індекс або номер відділення Укрпошти</label>
+            <input type="text" id="ukrBranchInput" placeholder="Наприклад: 61001, відділення №1" />
+          </div>
+
           <button type="submit" class="btn" id="submitBtn">ПІДТВЕРДИТИ ЗАМОВЛЕННЯ</button>
           <div id="status" class="status"></div>
         </form>
@@ -123,45 +153,163 @@
   </div>
 
   <script>
-    // ВСТАВЬ СЮДА ДАННЫЕ СВОЕГО БОТА
-    const BOT_TOKEN = "ВСТАВЬ_ТОКЕН_ОТ_BOTFATHER";
-    const CHAT_ID = "ВСТАВЬ_СВОЙ_CHAT_ID";
-    const PRODUCT_NAME = "Органайзер для круп 6 секцій (384 грн)";
+    const PRODUCT_NAME = "Електрочайник Rainberg RB-2314 (1 299 грн)";
+    const NP_PROXY_URL = "/api/np";
+    const ORDER_API_URL = "/api/order";
 
     const form = document.getElementById("orderForm");
     const statusBox = document.getElementById("status");
     const submitBtn = document.getElementById("submitBtn");
 
+    const deliverySelect = document.getElementById("delivery");
+    const cityInput = document.getElementById("cityInput");
+    const cityList = document.getElementById("cityList");
+    const npBranchWrap = document.getElementById("npBranchWrap");
+    const branchSelect = document.getElementById("branchSelect");
+    const ukrBranchWrap = document.getElementById("ukrBranchWrap");
+    const ukrBranchInput = document.getElementById("ukrBranchInput");
+
+    const cityRefByName = new Map();
+    let debounceTimer = null;
+
+    // Перемикання Нова Пошта / Укрпошта
+    deliverySelect.addEventListener("change", () => {
+      cityInput.value = "";
+      cityList.innerHTML = "";
+      cityRefByName.clear();
+
+      if (deliverySelect.value === "Нова Пошта") {
+        npBranchWrap.style.display = "block";
+        branchSelect.required = true;
+        branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+        ukrBranchWrap.style.display = "none";
+        ukrBranchInput.required = false;
+        ukrBranchInput.value = "";
+      } else {
+        npBranchWrap.style.display = "none";
+        branchSelect.required = false;
+        ukrBranchWrap.style.display = "block";
+        ukrBranchInput.required = true;
+      }
+    });
+
+    async function fetchNPCities(query) {
+      const res = await fetch(NP_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          modelName: "Address",
+          calledMethod: "getCities",
+          methodProperties: { FindByString: query, Limit: "20" }
+        })
+      });
+      const json = await res.json();
+      return Array.isArray(json.data) ? json.data : [];
+    }
+
+    async function fetchNPWarehouses(cityRef) {
+      const res = await fetch(NP_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          modelName: "Address",
+          calledMethod: "getWarehouses",
+          methodProperties: { CityRef: cityRef, Page: "1", Limit: "500" }
+        })
+      });
+      const json = await res.json();
+      return Array.isArray(json.data) ? json.data : [];
+    }
+
+    async function handleCityInput() {
+      if (deliverySelect.value !== "Нова Пошта") return;
+
+      const query = cityInput.value.trim();
+      cityList.innerHTML = "";
+      cityRefByName.clear();
+
+      if (query.length < 2) {
+        branchSelect.innerHTML = '<option value="">Введіть мінімум 2 літери міста</option>';
+        return;
+      }
+
+      branchSelect.innerHTML = '<option value="">Завантаження відділень...</option>';
+
+      try {
+        const cities = await fetchNPCities(query);
+        for (const c of cities) {
+          const label = c.Description;
+          cityRefByName.set(label.toLowerCase(), c.Ref);
+          const opt = document.createElement("option");
+          opt.value = label;
+          cityList.appendChild(opt);
+        }
+
+        const matchedRef = cityRefByName.get(query.toLowerCase()) || (cities[0] && cities[0].Ref);
+        if (!matchedRef) {
+          branchSelect.innerHTML = '<option value="">Місто не знайдено</option>';
+          return;
+        }
+
+        const warehouses = await fetchNPWarehouses(matchedRef);
+        if (!warehouses.length) {
+          branchSelect.innerHTML = '<option value="">Відділення не знайдено</option>';
+          return;
+        }
+
+        branchSelect.innerHTML = '<option value="">Оберіть відділення</option>';
+        for (const w of warehouses) {
+          const opt = document.createElement("option");
+          opt.value = w.Description;
+          opt.textContent = w.Description;
+          branchSelect.appendChild(opt);
+        }
+      } catch (err) {
+        branchSelect.innerHTML = '<option value="">Помилка завантаження НП</option>';
+      }
+    }
+
+    cityInput.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(handleCityInput, 300);
+    });
+
+    // Відправка замовлення через /api/order на Vercel
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
       submitBtn.textContent = "Відправка...";
+      statusBox.className = "status";
 
       const name = document.getElementById("name").value.trim();
       const phone = document.getElementById("phone").value.trim();
-      const city = document.getElementById("city").value.trim();
-      const delivery = document.getElementById("delivery").value;
-
-      const text =
-        `🛒 Нове замовлення!\n` +
-        `📦 Товар: ${PRODUCT_NAME}\n` +
-        `👤 Ім'я: ${name}\n` +
-        `📞 Телефон: ${phone}\n` +
-        `🚚 Доставка: ${delivery}\n` +
-        `📍 Адреса: ${city}`;
+      const delivery = deliverySelect.value;
+      const city = cityInput.value.trim();
+      const branch = delivery === "Нова Пошта"
+        ? branchSelect.value
+        : ukrBranchInput.value.trim();
 
       try {
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        const res = await fetch(ORDER_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: CHAT_ID, text })
+          body: JSON.stringify({
+            product: PRODUCT_NAME,
+            name,
+            phone,
+            delivery,
+            address: `${city}, ${branch}`
+          })
         });
 
-        if (!res.ok) throw new Error("Telegram API error");
+        if (!res.ok) throw new Error("Order API error");
 
         statusBox.className = "status ok";
         statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв’яжемося з вами.";
         form.reset();
+        branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+        npBranchWrap.style.display = "block";
+        ukrBranchWrap.style.display = "none";
       } catch (err) {
         statusBox.className = "status err";
         statusBox.textContent = "Помилка відправки. Спробуйте ще раз або напишіть нам у Direct.";
