@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baza Domu — Електрочайник Rainberg RB-2314</title>
+  <title>Baza Domu - Електрочайник Rainberg RB-2314</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f4f5f7; color: #1a1a1a; line-height: 1.4; }
@@ -51,6 +51,7 @@
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
     .field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
     .field input:focus, .field select:focus { border-color: #ff5722; }
+    .field-hint { font-size: 12px; color: #777; margin-top: 4px; }
 
     /* Сповіщення */
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
@@ -67,7 +68,7 @@
     <div class="content">
       <div class="brand-tag">Baza Domu · Кухня та побут</div>
       <h1>Електрочайник Rainberg RB-2314 (1.7 л, сірий)</h1>
-      <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання — практичний варіант на щодень.</p>
+      <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання - практичний варіант на щодень.</p>
 
       <div class="price-box">
         <span class="price-old">1 699 грн</span>
@@ -80,15 +81,15 @@
       <div class="features">
         <div class="feature">
           <div class="feature-icon">🌡️</div>
-          <div><b>Термометр на корпусі</b> — видно температуру води без зайвих здогадок.</div>
+          <div><b>Термометр на корпусі</b> - видно температуру води без зайвих здогадок.</div>
         </div>
         <div class="feature">
           <div class="feature-icon">⚡</div>
-          <div><b>1850–2200 Вт і 1.7 л</b> — вистачає на кілька порцій чаю чи кави за цикл.</div>
+          <div><b>1850-2200 Вт і 1.7 л</b> - вистачає на кілька порцій чаю чи кави за цикл.</div>
         </div>
         <div class="feature">
           <div class="feature-icon">🛡️</div>
-          <div><b>Металева колба та автовимкнення</b> — прихований диск, база 360° та індикатор роботи.</div>
+          <div><b>Металева колба та автовимкнення</b> - прихований диск, база 360° та індикатор роботи.</div>
         </div>
       </div>
 
@@ -99,7 +100,7 @@
       </div>
 
       <div class="delivery">
-        <div>🚚 <b>Доставка:</b> Нова Пошта (1–3 дні) або Укрпошта</div>
+        <div>🚚 <b>Доставка:</b> Нова Пошта (1-3 дні) або Укрпошта</div>
         <div>💳 <b>Оплата:</b> при отриманні (накладений платіж) або на карту</div>
         <div>📦 <b>Наявність:</b> є в наявності, відправка до 16:00</div>
       </div>
@@ -108,7 +109,7 @@
         <h2>Оформити замовлення</h2>
         <form id="orderForm">
           <div class="field">
-            <label for="name">Ім’я та прізвище</label>
+            <label for="name">Ім'я та прізвище</label>
             <input type="text" id="name" placeholder="Наприклад: Іван Петренко" required />
           </div>
 
@@ -127,16 +128,16 @@
 
           <div class="field">
             <label for="cityInput">Місто / населений пункт</label>
-            <input type="text" id="cityInput" list="cityList" placeholder="Почніть вводити місто (наприклад, Харків)..." autocomplete="off" required />
+            <input type="text" id="cityInput" list="cityList" placeholder="Наприклад: Київ або Киев, Харків..." autocomplete="off" required />
             <datalist id="cityList"></datalist>
           </div>
 
-          <!-- Блок для Нової Пошти (випадаючий список) -->
+          <!-- Блок для Нової Пошти (випадаючий список + пошук за номером/вулицею) -->
           <div class="field" id="npBranchWrap">
-            <label for="branchSelect">Відділення або поштомат</label>
-            <select id="branchSelect" required>
-              <option value="">Спочатку оберіть місто</option>
-            </select>
+            <label for="branchInput">Відділення або поштомат</label>
+            <input type="text" id="branchInput" list="branchList" placeholder="Оберіть зі списку або введіть номер (напр. 15)..." autocomplete="off" required />
+            <datalist id="branchList"></datalist>
+            <div class="field-hint" id="branchHint">Спочатку введіть місто</div>
           </div>
 
           <!-- Блок для Укрпошти (ручний ввід індексу/відділення) -->
@@ -165,29 +166,91 @@
     const cityInput = document.getElementById("cityInput");
     const cityList = document.getElementById("cityList");
     const npBranchWrap = document.getElementById("npBranchWrap");
-    const branchSelect = document.getElementById("branchSelect");
+    const branchInput = document.getElementById("branchInput");
+    const branchList = document.getElementById("branchList");
+    const branchHint = document.getElementById("branchHint");
     const ukrBranchWrap = document.getElementById("ukrBranchWrap");
     const ukrBranchInput = document.getElementById("ukrBranchInput");
 
     const cityRefByName = new Map();
+    let currentWarehouses = [];
     let debounceTimer = null;
+
+    // Словник популярних міст (якщо користувач пише російською)
+    const RU_TO_UK_CITIES = [
+      ["киев", "Київ"],
+      ["харьков", "Харків"],
+      ["одесс", "Одеса"],
+      ["днепр", "Дніпро"],
+      ["днепропетр", "Дніпро"],
+      ["львов", "Львів"],
+      ["запорож", "Запоріжжя"],
+      ["винниц", "Вінниця"],
+      ["николаев", "Миколаїв"],
+      ["полтав", "Полтава"],
+      ["черниг", "Чернігів"],
+      ["черкас", "Черкаси"],
+      ["житомир", "Житомир"],
+      ["сум", "Суми"],
+      ["хмельниц", "Хмельницький"],
+      ["ровно", "Рівне"],
+      ["черновц", "Чернівці"],
+      ["ивано-франк", "Івано-Франківськ"],
+      ["тернопол", "Тернопіль"],
+      ["луцк", "Луцьк"],
+      ["ужгород", "Ужгород"],
+      ["кривой рог", "Кривий Ріг"],
+      ["кропивниц", "Кропивницький"],
+      ["кировоград", "Кропивницький"],
+      ["херсон", "Херсон"],
+      ["мариупол", "Маріуполь"],
+      ["краматор", "Краматорськ"],
+      ["славянск", "Слов'янськ"],
+      ["кременчуг", "Кременчук"],
+      ["белая церк", "Біла Церква"],
+      ["бровар", "Бровари"],
+      ["бориспол", "Бориспіль"],
+      ["ирпен", "Ірпінь"],
+      ["лозов", "Лозова"],
+      ["изюм", "Ізюм"],
+      ["чугуев", "Чугуїв"],
+      ["каменск", "Кам'янське"],
+      ["павлоград", "Павлоград"],
+      ["никопол", "Нікополь"],
+      ["мелитопол", "Мелітополь"],
+      ["бердянск", "Бердянськ"],
+      ["мукачев", "Мукачево"]
+    ];
+
+    function normalizeCityQuery(raw) {
+      const lower = raw.trim().toLowerCase();
+      for (const [ruPrefix, ukName] of RU_TO_UK_CITIES) {
+        if (lower.startsWith(ruPrefix)) {
+          return ukName;
+        }
+      }
+      return raw.trim();
+    }
 
     // Перемикання Нова Пошта / Укрпошта
     deliverySelect.addEventListener("change", () => {
       cityInput.value = "";
       cityList.innerHTML = "";
       cityRefByName.clear();
+      branchInput.value = "";
+      branchList.innerHTML = "";
+      currentWarehouses = [];
 
       if (deliverySelect.value === "Нова Пошта") {
         npBranchWrap.style.display = "block";
-        branchSelect.required = true;
-        branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+        branchInput.required = true;
+        branchHint.textContent = "Спочатку введіть місто";
         ukrBranchWrap.style.display = "none";
         ukrBranchInput.required = false;
         ukrBranchInput.value = "";
       } else {
         npBranchWrap.style.display = "none";
-        branchSelect.required = false;
+        branchInput.required = false;
         ukrBranchWrap.style.display = "block";
         ukrBranchInput.required = true;
       }
@@ -221,19 +284,31 @@
       return Array.isArray(json.data) ? json.data : [];
     }
 
+    function renderWarehouseOptions(list) {
+      branchList.innerHTML = "";
+      for (const w of list) {
+        const opt = document.createElement("option");
+        opt.value = w.Description;
+        branchList.appendChild(opt);
+      }
+    }
+
     async function handleCityInput() {
       if (deliverySelect.value !== "Нова Пошта") return;
 
-      const query = cityInput.value.trim();
+      const rawQuery = cityInput.value.trim();
+      const query = normalizeCityQuery(rawQuery);
       cityList.innerHTML = "";
       cityRefByName.clear();
+      branchList.innerHTML = "";
+      currentWarehouses = [];
 
       if (query.length < 2) {
-        branchSelect.innerHTML = '<option value="">Введіть мінімум 2 літери міста</option>';
+        branchHint.textContent = "Введіть мінімум 2 літери міста";
         return;
       }
 
-      branchSelect.innerHTML = '<option value="">Завантаження відділень...</option>';
+      branchHint.textContent = "Завантаження відділень...";
 
       try {
         const cities = await fetchNPCities(query);
@@ -245,33 +320,48 @@
           cityList.appendChild(opt);
         }
 
-        const matchedRef = cityRefByName.get(query.toLowerCase()) || (cities[0] && cities[0].Ref);
+        const matchedRef =
+          cityRefByName.get(query.toLowerCase()) ||
+          cityRefByName.get(rawQuery.toLowerCase()) ||
+          (cities[0] && cities[0].Ref);
+
         if (!matchedRef) {
-          branchSelect.innerHTML = '<option value="">Місто не знайдено</option>';
+          branchHint.textContent = "Місто не знайдено - спробуйте інший запис";
           return;
         }
 
         const warehouses = await fetchNPWarehouses(matchedRef);
         if (!warehouses.length) {
-          branchSelect.innerHTML = '<option value="">Відділення не знайдено</option>';
+          branchHint.textContent = "Відділення не знайдено";
           return;
         }
 
-        branchSelect.innerHTML = '<option value="">Оберіть відділення</option>';
-        for (const w of warehouses) {
-          const opt = document.createElement("option");
-          opt.value = w.Description;
-          opt.textContent = w.Description;
-          branchSelect.appendChild(opt);
-        }
+        currentWarehouses = warehouses;
+        renderWarehouseOptions(warehouses);
+        branchHint.textContent = "Знайдено відділень: " + warehouses.length + ". Натисніть на поле або введіть номер (напр. 15)";
       } catch (err) {
-        branchSelect.innerHTML = '<option value="">Помилка завантаження НП</option>';
+        branchHint.textContent = "Помилка завантаження Нової Пошти";
       }
     }
 
     cityInput.addEventListener("input", () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(handleCityInput, 300);
+    });
+
+    // Локальна фільтрація відділень за номером або вулицею
+    branchInput.addEventListener("input", () => {
+      if (!currentWarehouses.length) return;
+      const q = branchInput.value.trim().toLowerCase();
+      if (!q) {
+        renderWarehouseOptions(currentWarehouses);
+        return;
+      }
+      const filtered = currentWarehouses.filter(w =>
+        w.Description.toLowerCase().includes(q) ||
+        (w.Number && String(w.Number).includes(q))
+      );
+      renderWarehouseOptions(filtered.length ? filtered : currentWarehouses);
     });
 
     // Відправка замовлення через /api/order на Vercel
@@ -286,7 +376,7 @@
       const delivery = deliverySelect.value;
       const city = cityInput.value.trim();
       const branch = delivery === "Нова Пошта"
-        ? branchSelect.value
+        ? branchInput.value.trim()
         : ukrBranchInput.value.trim();
 
       try {
@@ -298,16 +388,18 @@
             name,
             phone,
             delivery,
-            address: `${city}, ${branch}`
+            address: city + ", " + branch
           })
         });
 
         if (!res.ok) throw new Error("Order API error");
 
         statusBox.className = "status ok";
-        statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв’яжемося з вами.";
+        statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв'яжемося з вами.";
         form.reset();
-        branchSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+        branchList.innerHTML = "";
+        currentWarehouses = [];
+        branchHint.textContent = "Спочатку введіть місто";
         npBranchWrap.style.display = "block";
         ukrBranchWrap.style.display = "none";
       } catch (err) {
