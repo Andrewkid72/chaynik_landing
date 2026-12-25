@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Baza Domu - Електрочайник ThermoSteel 1.7L</title>
+  <meta name="description" content="Металевий електрочайник ThermoSteel 1.7L з термометром на корпусі. Акційна ціна 1 299 грн замість 2 706 грн, відправка в день замовлення." />
+  <meta property="og:type" content="product" />
+  <meta property="og:title" content="Baza Domu — Електрочайник ThermoSteel 1.7L (-52%)" />
+  <meta property="og:description" content="1 299 грн замість 2 706 грн. Доставка Новою Поштою та Укрпоштою, оплата при отриманні." />
+  <meta property="og:image" content="https://electrickettle.vercel.app/img/product.jpg" />
+  <meta property="og:url" content="https://electrickettle.vercel.app/" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f4f5f7; color: #1a1a1a; line-height: 1.4; }
@@ -36,6 +42,7 @@
     .specs-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 
     .delivery { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 14px 0; margin-bottom: 22px; font-size: 13.5px; color: #333; display: grid; gap: 6px; }
+    .delivery-note { font-size: 12px; color: #666; }
 
     .form-section h2 { font-size: 19px; text-align: center; margin-bottom: 14px; }
     .field { position: relative; margin-bottom: 12px; }
@@ -69,6 +76,9 @@
     .dropdown-item:last-child { border-bottom: none; }
     .dropdown-item:hover { background: #fff3ee; }
     .dropdown-empty { padding: 12px; font-size: 13px; color: #777; }
+
+    .trust-box { margin-top: 18px; background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #444; display: grid; gap: 6px; }
+    .trust-box b { color: #111; }
 
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
     .status.ok { display: block; background: #e8f5e9; color: #2e7d32; }
@@ -119,6 +129,7 @@
         <div>🚚 <b>Доставка:</b> Нова Пошта (1-3 дні) або Укрпошта</div>
         <div>💳 <b>Оплата:</b> при отриманні (накладений платіж) або на карту</div>
         <div>📦 <b>Наявність:</b> є в наявності, відправка до 16:00</div>
+        <div class="delivery-note">Комісія перевізника за переказ коштів при післяплаті оплачується згідно з тарифами пошти.</div>
       </div>
 
       <div class="form-section" id="order">
@@ -144,8 +155,8 @@
 
           <div class="field">
             <label for="cityInput">Місто / населений пункт</label>
-            <input type="text" id="cityInput" list="cityList" placeholder="Наприклад: Київ або Киев, Харків..." autocomplete="off" required />
-            <datalist id="cityList"></datalist>
+            <input type="text" id="cityInput" placeholder="Наприклад: Київ, Харків, Дніпро..." autocomplete="off" required />
+            <div id="cityDropdown" class="dropdown-list"></div>
           </div>
 
           <div class="field" id="npBranchWrap">
@@ -163,6 +174,12 @@
           <button type="submit" class="btn" id="submitBtn">ПІДТВЕРДИТИ ЗАМОВЛЕННЯ</button>
           <div id="status" class="status"></div>
         </form>
+
+        <div class="trust-box">
+          <div>✅ <b>Перевірка перед оплатою:</b> огляньте товар у відділенні перед розрахунком.</div>
+          <div>↩️ <b>Обмін і повернення:</b> протягом 14 днів за умови збереження товарного вигляду та комплектації.</div>
+          <div>⏱️ <b>Зв'язок менеджера:</b> підтверджуємо замовлення в робочий час після заявки.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -180,7 +197,7 @@
     const phoneInput = document.getElementById("phone");
     const deliverySelect = document.getElementById("delivery");
     const cityInput = document.getElementById("cityInput");
-    const cityList = document.getElementById("cityList");
+    const cityDropdown = document.getElementById("cityDropdown");
     const npBranchWrap = document.getElementById("npBranchWrap");
     const branchInput = document.getElementById("branchInput");
     const branchDropdown = document.getElementById("branchDropdown");
@@ -273,14 +290,45 @@
       el.addEventListener("input", () => el.classList.remove("invalid"));
     });
 
+    function closeCityDropdown() {
+      cityDropdown.classList.remove("open");
+    }
+
     function closeBranchDropdown() {
       branchDropdown.classList.remove("open");
     }
 
     function openBranchDropdown() {
       if (deliverySelect.value === "Нова Пошта") {
+        closeCityDropdown();
         branchDropdown.classList.add("open");
       }
+    }
+
+    function renderCityDropdown(cities) {
+      cityDropdown.innerHTML = "";
+      if (!cities.length) {
+        closeCityDropdown();
+        return;
+      }
+      for (const c of cities.slice(0, 12)) {
+        const item = document.createElement("div");
+        item.className = "dropdown-item";
+        item.textContent = c.Description;
+        item.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          cityInput.value = c.Description;
+          cityInput.classList.remove("invalid");
+          currentCityRef = c.Ref;
+          selectedWarehouseDesc = "";
+          branchInput.value = "";
+          closeCityDropdown();
+          loadWarehousesForCity(c.Ref);
+        });
+        cityDropdown.appendChild(item);
+      }
+      closeBranchDropdown();
+      cityDropdown.classList.add("open");
     }
 
     function renderBranchDropdown(list) {
@@ -313,13 +361,13 @@
 
     deliverySelect.addEventListener("change", () => {
       cityInput.value = "";
-      cityList.innerHTML = "";
       cityRefByName.clear();
       cityNameByRef.clear();
       currentCityRef = "";
       selectedWarehouseDesc = "";
       currentWarehouses = [];
       branchInput.value = "";
+      closeCityDropdown();
       closeBranchDropdown();
 
       if (deliverySelect.value === "Нова Пошта") {
@@ -368,12 +416,24 @@
       return Array.isArray(json.data) ? json.data : [];
     }
 
+    async function loadWarehousesForCity(cityRef) {
+      branchHint.textContent = "Завантаження відділень...";
+      try {
+        const warehouses = await fetchNPWarehouses(cityRef);
+        currentWarehouses = warehouses;
+        branchHint.textContent = warehouses.length
+          ? "Завантажено відділень: " + warehouses.length + ". Оберіть зі списку"
+          : "Відділення не знайдено";
+      } catch (err) {
+        branchHint.textContent = "Помилка завантаження Нової Пошти";
+      }
+    }
+
     async function handleCityInput() {
       if (deliverySelect.value !== "Нова Пошта") return;
 
       const rawQuery = cityInput.value.trim();
       const query = normalizeCityQuery(rawQuery);
-      cityList.innerHTML = "";
       cityRefByName.clear();
       cityNameByRef.clear();
       currentWarehouses = [];
@@ -383,42 +443,37 @@
 
       if (query.length < 2) {
         currentCityRef = "";
+        closeCityDropdown();
         branchHint.textContent = "Введіть мінімум 2 літери міста";
         return;
       }
 
-      branchHint.textContent = "Завантаження відділень...";
+      branchHint.textContent = "Пошук міста...";
 
       try {
         const cities = await fetchNPCities(query);
         for (const c of cities) {
-          const label = c.Description;
-          cityRefByName.set(label.toLowerCase(), c.Ref);
-          cityNameByRef.set(c.Ref, label);
-          const opt = document.createElement("option");
-          opt.value = label;
-          cityList.appendChild(opt);
+          cityRefByName.set(c.Description.toLowerCase(), c.Ref);
+          cityNameByRef.set(c.Ref, c.Description);
         }
 
-        const matchedRef =
-          cityRefByName.get(query.toLowerCase()) ||
-          cityRefByName.get(rawQuery.toLowerCase()) ||
-          (cities[0] && cities[0].Ref);
+        renderCityDropdown(cities);
 
-        if (!matchedRef) {
+        const exactCity = cities.find(
+          (c) => c.Description.toLowerCase() === query.toLowerCase() || c.Description.toLowerCase() === rawQuery.toLowerCase()
+        );
+
+        if (!exactCity) {
           currentCityRef = "";
-          branchHint.textContent = "Місто не знайдено - введіть реальне місто";
+          branchHint.textContent = cities.length ? "Оберіть місто зі списку" : "Місто не знайдено - введіть реальне місто";
           return;
         }
 
-        currentCityRef = matchedRef;
-        const warehouses = await fetchNPWarehouses(matchedRef);
-        currentWarehouses = warehouses;
-        branchHint.textContent = warehouses.length
-          ? "Завантажено відділень: " + warehouses.length + ". Оберіть зі списку"
-          : "Відділення не знайдено";
+        currentCityRef = exactCity.Ref;
+        await loadWarehousesForCity(exactCity.Ref);
       } catch (err) {
         currentCityRef = "";
+        closeCityDropdown();
         branchHint.textContent = "Помилка завантаження Нової Пошти";
       }
     }
@@ -472,6 +527,9 @@
     });
 
     document.addEventListener("click", (e) => {
+      if (!cityInput.parentElement.contains(e.target)) {
+        closeCityDropdown();
+      }
       if (!npBranchWrap.contains(e.target)) {
         closeBranchDropdown();
       }
@@ -497,7 +555,7 @@
 
       if (delivery === "Нова Пошта") {
         if (!currentCityRef) {
-          return showError("Місто не знайдено в базі Нової Пошти. Введіть реальну назву міста.", cityInput);
+          return showError("Оберіть місто зі списку Нової Пошти.", cityInput);
         }
         finalCity = cityNameByRef.get(currentCityRef) || finalCity;
 
@@ -546,6 +604,7 @@
         currentCityRef = "";
         selectedWarehouseDesc = "";
         currentWarehouses = [];
+        closeCityDropdown();
         closeBranchDropdown();
         branchHint.textContent = "Спочатку введіть місто";
         npBranchWrap.style.display = "block";
