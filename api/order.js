@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   ].join("\n");
 
   try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const tgRes = await fetch(`https://api.telegram.org/bot${String(token).trim()}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -41,7 +41,6 @@ export default async function handler(req, res) {
     });
 
     const tgData = await tgRes.json().catch(() => ({}));
-
     if (!tgRes.ok || !tgData.ok) {
       return res.status(500).json({
         ok: false,

@@ -9,43 +9,34 @@
     body { background: #f4f5f7; color: #1a1a1a; line-height: 1.4; }
     .container { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.06); }
 
-    /* Бейдж акції */
     .top-bar { background: #111; color: #fff; text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
     .top-bar span { color: #ffcc00; }
 
-    /* Фото товару */
     .hero-img { width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover; background: #eee; }
 
-    /* Основний блок */
     .content { padding: 18px 16px 28px; }
     .brand-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #666; margin-bottom: 6px; }
     h1 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
     .subtitle { font-size: 14px; color: #555; margin-bottom: 16px; }
 
-    /* Ціна */
     .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; background: #fff8e1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ffe082; }
     .price-old { font-size: 16px; color: #888; text-decoration: line-through; }
     .price-new { font-size: 28px; font-weight: 800; color: #e53935; }
     .discount { margin-left: auto; background: #e53935; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
 
-    /* Кнопка */
     .btn { display: block; width: 100%; text-align: center; background: #ff5722; color: #fff; text-decoration: none; border: none; padding: 16px; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn:active { transform: scale(0.98); background: #e64a19; }
     .btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
-    /* Переваги */
     .features { margin: 22px 0; display: grid; gap: 10px; }
     .feature { display: flex; align-items: flex-start; gap: 10px; background: #f8f9fa; padding: 12px; border-radius: 10px; font-size: 14px; }
     .feature-icon { font-size: 18px; line-height: 1.2; }
 
-    /* Короткі характеристики */
     .specs { background: #f8f9fa; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 13.5px; color: #222; display: grid; gap: 6px; }
     .specs-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 
-    /* Доставка */
     .delivery { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 14px 0; margin-bottom: 22px; font-size: 13.5px; color: #333; display: grid; gap: 6px; }
 
-    /* Форма замовлення */
     .form-section h2 { font-size: 19px; text-align: center; margin-bottom: 14px; }
     .field { position: relative; margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
@@ -53,7 +44,6 @@
     .field input:focus, .field select:focus { border-color: #ff5722; }
     .field-hint { font-size: 12px; color: #777; margin-top: 4px; }
 
-    /* Кастомний список відділень */
     .dropdown-list {
       display: none;
       position: absolute;
@@ -79,7 +69,6 @@
     .dropdown-item:hover { background: #fff3ee; }
     .dropdown-empty { padding: 12px; font-size: 13px; color: #777; }
 
-    /* Сповіщення */
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
     .status.ok { display: block; background: #e8f5e9; color: #2e7d32; }
     .status.err { display: block; background: #ffebee; color: #c62828; }
@@ -158,7 +147,6 @@
             <datalist id="cityList"></datalist>
           </div>
 
-          <!-- Блок для Нової Пошти (кастомний пошук і випадаючий список) -->
           <div class="field" id="npBranchWrap">
             <label for="branchInput">Відділення або поштомат</label>
             <input type="text" id="branchInput" placeholder="Натисніть або введіть номер (напр. 4, 15)..." autocomplete="off" required />
@@ -166,7 +154,6 @@
             <div class="field-hint" id="branchHint">Спочатку введіть місто</div>
           </div>
 
-          <!-- Блок для Укрпошти -->
           <div class="field" id="ukrBranchWrap" style="display: none;">
             <label for="ukrBranchInput">Індекс або номер відділення Укрпошти</label>
             <input type="text" id="ukrBranchInput" placeholder="Наприклад: 61001, відділення №1" />
@@ -476,7 +463,10 @@
           })
         });
 
-        if (!res.ok) throw new Error("Order API error");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || "Order API error");
+        }
 
         statusBox.className = "status ok";
         statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв'яжемося з вами.";
@@ -489,7 +479,7 @@
         ukrBranchWrap.style.display = "none";
       } catch (err) {
         statusBox.className = "status err";
-        statusBox.textContent = "Помилка відправки. Спробуйте ще раз або напишіть нам у Direct.";
+        statusBox.textContent = "Помилка відправки: " + (err && err.message ? err.message : "спробуйте ще раз");
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "ПІДТВЕРДИТИ ЗАМОВЛЕННЯ";
