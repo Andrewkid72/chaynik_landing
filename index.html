@@ -18,7 +18,67 @@
     .top-bar { background: #111; color: #fff; text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
     .top-bar span { color: #ffcc00; }
 
-    .hero-img { width: 100%; display: block; aspect-ratio: 1/1; object-fit: cover; background: #eee; }
+    /* Слайдер */
+    .slider { position: relative; width: 100%; aspect-ratio: 1/1; overflow: hidden; background: #eee; touch-action: pan-y; }
+    .slides { display: flex; width: 100%; height: 100%; transition: transform 0.3s ease; }
+    .slide { min-width: 100%; height: 100%; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      color: #111;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      z-index: 10;
+    }
+    .slider-btn:active { transform: translateY(-50%) scale(0.94); }
+    .slider-btn.prev { left: 10px; }
+    .slider-btn.next { right: 10px; }
+
+    .slider-counter {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(17, 17, 17, 0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 10;
+    }
+
+    .slider-dots {
+      position: absolute;
+      right: 12px;
+      bottom: 14px;
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      padding: 0;
+      transition: 0.2s;
+    }
+    .dot.active { background: #fff; width: 20px; border-radius: 999px; }
 
     .content { padding: 18px 16px 28px; }
     .brand-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #666; margin-bottom: 6px; }
@@ -40,6 +100,18 @@
 
     .specs { background: #f8f9fa; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 13.5px; color: #222; display: grid; gap: 6px; }
     .specs-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+
+    /* Відгуки */
+    .reviews { margin: 20px 0 22px; }
+    .reviews-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .reviews-rating { font-size: 13px; font-weight: 600; color: #f59e0b; background: #fffbeb; padding: 3px 8px; border-radius: 6px; border: 1px solid #fde68a; }
+    .review-card { background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
+    .review-author { font-weight: 700; color: #111; }
+    .review-meta { color: #6b7280; font-size: 12px; }
+    .review-stars { color: #f59e0b; font-size: 13px; letter-spacing: 1px; margin-bottom: 6px; }
+    .review-text { font-size: 13.5px; color: #333; line-height: 1.4; }
+    .review-photo { margin-top: 8px; width: 92px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; display: block; }
 
     .delivery { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 14px 0; margin-bottom: 22px; font-size: 13.5px; color: #333; display: grid; gap: 6px; }
     .delivery-note { font-size: 12px; color: #666; }
@@ -80,6 +152,24 @@
     .trust-box { margin-top: 18px; background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #444; display: grid; gap: 6px; }
     .trust-box b { color: #111; }
 
+    .tg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      background: #229ed9;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+    .tg-btn:active { transform: scale(0.98); background: #1a8bc0; }
+
     .status { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; font-weight: 600; }
     .status.ok { display: block; background: #e8f5e9; color: #2e7d32; }
     .status.err { display: block; background: #ffebee; color: #c62828; }
@@ -89,7 +179,20 @@
   <div class="container">
     <div class="top-bar">Baza Domu • <span>ВІДПРАВКА В ДЕНЬ ЗАМОВЛЕННЯ</span></div>
 
-    <img src="img/product.jpg" alt="Електрочайник ThermoSteel 1.7L" class="hero-img" />
+    <div class="slider" id="gallerySlider">
+      <div class="slides" id="slidesTrack">
+        <div class="slide"><img src="img/product.jpg" alt="Електрочайник ThermoSteel 1.7L — головне фото" /></div>
+        <div class="slide"><img src="img/side.jpg" alt="Електрочайник ThermoSteel 1.7L — вид збоку" /></div>
+        <div class="slide"><img src="img/back.jpg" alt="Електрочайник ThermoSteel 1.7L — вид ззаду" /></div>
+        <div class="slide"><img src="img/work.jpg" alt="Електрочайник ThermoSteel 1.7L — у роботі на кухні" /></div>
+      </div>
+
+      <button type="button" class="slider-btn prev" id="prevSlide" aria-label="Попереднє фото">‹</button>
+      <button type="button" class="slider-btn next" id="nextSlide" aria-label="Наступне фото">›</button>
+
+      <div class="slider-counter" id="slideCounter">1 / 4</div>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
 
     <div class="content">
       <div class="brand-tag">Baza Domu · Кухня та побут</div>
@@ -123,6 +226,42 @@
         <div class="specs-title">Головне та комплектація</div>
         <div><b>Серія:</b> ThermoSteel 1.7L, сірий, прихований нагрівальний диск</div>
         <div><b>Комплект:</b> чайник, підставка 360° з кабелем, інструкція</div>
+      </div>
+
+      <div class="reviews">
+        <div class="reviews-title">
+          <span>Відгуки покупців</span>
+          <span class="reviews-rating">★ 4.9 / 5</span>
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <span class="review-author">Олена М.</span>
+            <span class="review-meta">Київ · 2 тижні користування</span>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">Дуже зручний термометр — під дитячу суміш і зелений чай не треба вгадувати температуру. Нагріває повний літр швидко, запаху пластику не було.</div>
+          <img src="img/review1.jpg?v=1" alt="Відгук покупця Олена — чайник на кухні" class="review-photo" onerror="this.style.display='none'" />
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <span class="review-author">Андрій К.</span>
+            <span class="review-meta">Харків · Нова Пошта</span>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">Забрав на наступний день, на пошті все перевірив. Виглядає добротно, сірий колір матовий, сліди від пальців майже не видно.</div>
+          <img src="img/review2.jpg?v=1" alt="Відгук покупця Андрій — розпакування чайника" class="review-photo" onerror="this.style.display='none'" />
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <span class="review-author">Ірина В.</span>
+            <span class="review-meta">Львів · 1 місяць користування</span>
+          </div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-text">Кнопка на ручці не люфтить, кришка відкривається плавно. Підставка крутиться на 360°, шумить помірно як для такої потужності.</div>
+        </div>
       </div>
 
       <div class="delivery">
@@ -180,11 +319,65 @@
           <div>↩️ <b>Обмін і повернення:</b> протягом 14 днів за умови збереження товарного вигляду та комплектації.</div>
           <div>⏱️ <b>Зв'язок менеджера:</b> підтверджуємо замовлення в робочий час після заявки.</div>
         </div>
+
+        <a href="https://t.me/baza_domu_manager" target="_blank" rel="noopener noreferrer" class="tg-btn">
+          💬 Написати менеджеру в Telegram
+        </a>
       </div>
     </div>
   </div>
 
   <script>
+    /* --- Слайдер фото --- */
+    const slider = document.getElementById("gallerySlider");
+    const slidesTrack = document.getElementById("slidesTrack");
+    const slideItems = slidesTrack.querySelectorAll(".slide");
+    const prevSlideBtn = document.getElementById("prevSlide");
+    const nextSlideBtn = document.getElementById("nextSlide");
+    const slideCounter = document.getElementById("slideCounter");
+    const sliderDots = document.getElementById("sliderDots");
+
+    let currentSlide = 0;
+    const totalSlides = slideItems.length;
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.setAttribute("aria-label", "Фото " + (i + 1));
+      dot.addEventListener("click", () => goToSlide(i));
+      sliderDots.appendChild(dot);
+    }
+
+    const dotEls = sliderDots.querySelectorAll(".dot");
+
+    function goToSlide(index) {
+      currentSlide = (index + totalSlides) % totalSlides;
+      slidesTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+      slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      dotEls.forEach((d, idx) => d.classList.toggle("active", idx === currentSlide));
+    }
+
+    prevSlideBtn.addEventListener("click", () => goToSlide(currentSlide - 1));
+    nextSlideBtn.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    slider.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    slider.addEventListener("touchend", (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+
+    /* --- Форма замовлення --- */
     const PRODUCT_NAME = "Електрочайник ThermoSteel 1.7L (1 299 грн)";
     const NP_PROXY_URL = "/api/np";
     const ORDER_API_URL = "/api/order";
