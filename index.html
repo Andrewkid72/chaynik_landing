@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Baza Domu - Електрочайник Rainberg ThermoSteel 1.7L</title>
-  <meta name="description" content="Металевий електрочайник Rainberg ThermoSteel 1.7L з термометром на корпусі. Акційна ціна 1 299 грн замість 2 706 грн, відправка в день замовлення." />
+  <meta name="description" content="Металевий електрочайник Rainberg ThermoSteel 1.7L з термометром на корпусі + розпилювач для олії 200 мл у подарунок. Акційна ціна 1 299 грн замість 2 239 грн, відправка в день замовлення." />
   <meta property="og:type" content="product" />
-  <meta property="og:title" content="Baza Domu — Електрочайник Rainberg ThermoSteel 1.7L (-52%)" />
-  <meta property="og:description" content="1 299 грн замість 2 706 грн. Доставка Новою Поштою та Укрпоштою, оплата при отриманні." />
+  <meta property="og:title" content="Baza Domu — Електрочайник Rainberg ThermoSteel 1.7L (-42%) + Подарунок" />
+  <meta property="og:description" content="1 299 грн замість 2 239 грн + розпилювач для олії 200 мл безкоштовно. Доставка Новою Поштою та Укрпоштою, оплата при отриманні." />
   <meta property="og:image" content="https://electrickettle.vercel.app/img/product.jpg" />
   <meta property="og:url" content="https://electrickettle.vercel.app/" />
   <style>
@@ -85,10 +85,46 @@
     h1 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
     .subtitle { font-size: 14px; color: #555; margin-bottom: 16px; }
 
-    .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; background: #fff8e1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ffe082; }
+    .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; background: #fff8e1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ffe082; }
     .price-old { font-size: 16px; color: #888; text-decoration: line-through; }
     .price-new { font-size: 28px; font-weight: 800; color: #e53935; }
     .discount { margin-left: auto; background: #e53935; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+
+    /* Блок подарунка */
+    .gift-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f0fdf4;
+      border: 1.5px dashed #16a34a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+    .gift-img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #bbf7d0;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .gift-info { display: grid; gap: 2px; }
+    .gift-badge {
+      display: inline-block;
+      width: fit-content;
+      background: #16a34a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+    .gift-title { font-size: 14.5px; font-weight: 700; color: #14532d; }
+    .gift-desc { font-size: 12.5px; color: #166534; }
 
     .btn { display: block; width: 100%; text-align: center; background: #ff5722; color: #fff; text-decoration: none; border: none; padding: 16px; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn:active { transform: scale(0.98); background: #e64a19; }
@@ -201,12 +237,21 @@
     <div class="content">
       <div class="brand-tag">Baza Domu · Кухня та побут</div>
       <h1>Електрочайник Rainberg ThermoSteel 1.7L (1.7 л, сірий)</h1>
-      <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання - практичний варіант на кожен день.</p>
+      <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання — практичний варіант на кожен день.</p>
 
       <div class="price-box">
-        <span class="price-old">2 706 грн</span>
+        <span class="price-old">2 239 грн</span>
         <span class="price-new">1 299 грн</span>
-        <span class="discount">-52%</span>
+        <span class="discount">-42%</span>
+      </div>
+
+      <div class="gift-box">
+        <img src="img/gift.jpg" alt="Подарунок: розпилювач для олії 200 мл" class="gift-img" onerror="this.style.display='none'" />
+        <div class="gift-info">
+          <span class="gift-badge">🎁 Безкоштовно в подарунок</span>
+          <div class="gift-title">Розпилювач для олії 200 мл</div>
+          <div class="gift-desc">Точне дозування для салатів, гриля та смаження — економія олії та легко мити.</div>
+        </div>
       </div>
 
       <a href="#order" class="btn">ЗАМОВИТИ ЗАРАЗ</a>
@@ -214,15 +259,15 @@
       <div class="features">
         <div class="feature">
           <div class="feature-icon">🌡️</div>
-          <div><b>Термометр на корпусі</b> - видно температуру води без зайвих здогадок.</div>
+          <div><b>Термометр на корпусі</b> — видно температуру води без зайвих здогадок.</div>
         </div>
         <div class="feature">
           <div class="feature-icon">⚡</div>
-          <div><b>1850-2200 Вт і 1.7 л</b> - вистачає на кілька порцій чаю чи кави за цикл.</div>
+          <div><b>1850-2200 Вт і 1.7 л</b> — вистачає на кілька порцій чаю чи кави за цикл.</div>
         </div>
         <div class="feature">
           <div class="feature-icon">🛡️</div>
-          <div><b>Металева колба та автовимкнення</b> - прихований диск, база 360° та індикатор роботи.</div>
+          <div><b>Металева колба та автовимкнення</b> — прихований диск, база 360° та індикатор роботи.</div>
         </div>
       </div>
 
@@ -230,6 +275,7 @@
         <div class="specs-title">Головне та комплектація</div>
         <div><b>Серія:</b> Rainberg ThermoSteel 1.7L, сірий, прихований нагрівальний диск</div>
         <div><b>Комплект:</b> чайник, підставка 360° з кабелем, інструкція</div>
+        <div><b>Подарунок:</b> розпилювач для олії, оцту та соусів (200 мл)</div>
       </div>
 
       <div class="reviews">
@@ -391,7 +437,7 @@
     }, { passive: true });
 
     /* --- Форма замовлення --- */
-    const PRODUCT_NAME = "Електрочайник Rainberg ThermoSteel 1.7L (1 299 грн)";
+    const PRODUCT_NAME = "Електрочайник Rainberg ThermoSteel 1.7L + подарунок розпилювач для олії 200 мл (1 299 грн)";
     const NP_PROXY_URL = "/api/np";
     const ORDER_API_URL = "/api/order";
 
