@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baza Domu - Електрочайник Rainberg RB-2314</title>
+  <title>Baza Domu - Електрочайник ThermoSteel 1.7L</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f4f5f7; color: #1a1a1a; line-height: 1.4; }
@@ -42,6 +42,7 @@
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
     .field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
     .field input:focus, .field select:focus { border-color: #ff5722; }
+    .field input.invalid { border-color: #e53935; background: #fff8f8; }
     .field-hint { font-size: 12px; color: #777; margin-top: 4px; }
 
     .dropdown-list {
@@ -78,17 +79,17 @@
   <div class="container">
     <div class="top-bar">Baza Domu • <span>ВІДПРАВКА В ДЕНЬ ЗАМОВЛЕННЯ</span></div>
 
-    <img src="img/product.jpg" alt="Електрочайник Rainberg RB-2314" class="hero-img" />
+    <img src="img/product.jpg" alt="Електрочайник ThermoSteel 1.7L" class="hero-img" />
 
     <div class="content">
       <div class="brand-tag">Baza Domu · Кухня та побут</div>
-      <h1>Електрочайник Rainberg RB-2314 (1.7 л, сірий)</h1>
+      <h1>Електрочайник ThermoSteel 1.7L (1.7 л, сірий)</h1>
       <p class="subtitle">Металева колба, аналоговий термометр на корпусі та швидке нагрівання - практичний варіант на щодень.</p>
 
       <div class="price-box">
-        <span class="price-old">1 699 грн</span>
+        <span class="price-old">2 706 грн</span>
         <span class="price-new">1 299 грн</span>
-        <span class="discount">-24%</span>
+        <span class="discount">-52%</span>
       </div>
 
       <a href="#order" class="btn">ЗАМОВИТИ ЗАРАЗ</a>
@@ -110,7 +111,7 @@
 
       <div class="specs">
         <div class="specs-title">Головне та комплектація</div>
-        <div><b>Модель:</b> Rainberg RB-2314, сірий, прихований нагрівальний диск</div>
+        <div><b>Серія:</b> ThermoSteel 1.7L, сірий, прихований нагрівальний диск</div>
         <div><b>Комплект:</b> чайник, підставка 360° з кабелем, інструкція</div>
       </div>
 
@@ -122,7 +123,7 @@
 
       <div class="form-section" id="order">
         <h2>Оформити замовлення</h2>
-        <form id="orderForm">
+        <form id="orderForm" novalidate>
           <div class="field">
             <label for="name">Ім'я та прізвище</label>
             <input type="text" id="name" placeholder="Наприклад: Іван Петренко" required />
@@ -130,7 +131,7 @@
 
           <div class="field">
             <label for="phone">Номер телефону</label>
-            <input type="tel" id="phone" placeholder="+380..." required />
+            <input type="tel" id="phone" placeholder="+380... або 0..." required />
           </div>
 
           <div class="field">
@@ -167,7 +168,7 @@
   </div>
 
   <script>
-    const PRODUCT_NAME = "Електрочайник Rainberg RB-2314 (1 299 грн)";
+    const PRODUCT_NAME = "Електрочайник ThermoSteel 1.7L (1 299 грн)";
     const NP_PROXY_URL = "/api/np";
     const ORDER_API_URL = "/api/order";
 
@@ -175,6 +176,8 @@
     const statusBox = document.getElementById("status");
     const submitBtn = document.getElementById("submitBtn");
 
+    const nameInput = document.getElementById("name");
+    const phoneInput = document.getElementById("phone");
     const deliverySelect = document.getElementById("delivery");
     const cityInput = document.getElementById("cityInput");
     const cityList = document.getElementById("cityList");
@@ -186,7 +189,9 @@
     const ukrBranchInput = document.getElementById("ukrBranchInput");
 
     const cityRefByName = new Map();
+    const cityNameByRef = new Map();
     let currentCityRef = "";
+    let selectedWarehouseDesc = "";
     let currentWarehouses = [];
     let cityDebounce = null;
     let branchDebounce = null;
@@ -244,6 +249,30 @@
       return raw.trim();
     }
 
+    function normalizeAndValidatePhone(raw) {
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("380")) {
+        return "+" + digits;
+      }
+      if (digits.length === 10 && digits.startsWith("0")) {
+        return "+38" + digits;
+      }
+      return null;
+    }
+
+    function showError(msg, field) {
+      statusBox.className = "status err";
+      statusBox.textContent = msg;
+      if (field) {
+        field.classList.add("invalid");
+        field.focus();
+      }
+    }
+
+    [nameInput, phoneInput, cityInput, branchInput, ukrBranchInput].forEach((el) => {
+      el.addEventListener("input", () => el.classList.remove("invalid"));
+    });
+
     function closeBranchDropdown() {
       branchDropdown.classList.remove("open");
     }
@@ -273,6 +302,8 @@
         item.addEventListener("mousedown", (e) => {
           e.preventDefault();
           branchInput.value = w.Description;
+          selectedWarehouseDesc = w.Description;
+          branchInput.classList.remove("invalid");
           closeBranchDropdown();
         });
         branchDropdown.appendChild(item);
@@ -284,7 +315,9 @@
       cityInput.value = "";
       cityList.innerHTML = "";
       cityRefByName.clear();
+      cityNameByRef.clear();
       currentCityRef = "";
+      selectedWarehouseDesc = "";
       currentWarehouses = [];
       branchInput.value = "";
       closeBranchDropdown();
@@ -342,7 +375,10 @@
       const query = normalizeCityQuery(rawQuery);
       cityList.innerHTML = "";
       cityRefByName.clear();
+      cityNameByRef.clear();
       currentWarehouses = [];
+      selectedWarehouseDesc = "";
+      branchInput.value = "";
       closeBranchDropdown();
 
       if (query.length < 2) {
@@ -358,6 +394,7 @@
         for (const c of cities) {
           const label = c.Description;
           cityRefByName.set(label.toLowerCase(), c.Ref);
+          cityNameByRef.set(c.Ref, label);
           const opt = document.createElement("option");
           opt.value = label;
           cityList.appendChild(opt);
@@ -370,7 +407,7 @@
 
         if (!matchedRef) {
           currentCityRef = "";
-          branchHint.textContent = "Місто не знайдено - спробуйте інший запис";
+          branchHint.textContent = "Місто не знайдено - введіть реальне місто";
           return;
         }
 
@@ -378,14 +415,17 @@
         const warehouses = await fetchNPWarehouses(matchedRef);
         currentWarehouses = warehouses;
         branchHint.textContent = warehouses.length
-          ? "Завантажено відділень: " + warehouses.length + ". Натисніть або введіть номер (напр. 4)"
+          ? "Завантажено відділень: " + warehouses.length + ". Оберіть зі списку"
           : "Відділення не знайдено";
       } catch (err) {
+        currentCityRef = "";
         branchHint.textContent = "Помилка завантаження Нової Пошти";
       }
     }
 
     cityInput.addEventListener("input", () => {
+      currentCityRef = "";
+      selectedWarehouseDesc = "";
       clearTimeout(cityDebounce);
       cityDebounce = setTimeout(handleCityInput, 300);
     });
@@ -410,6 +450,7 @@
     });
 
     branchInput.addEventListener("input", () => {
+      selectedWarehouseDesc = "";
       const q = branchInput.value.trim().toLowerCase();
       const localMatches = filterLocalWarehouses(q);
       renderBranchDropdown(localMatches);
@@ -438,17 +479,48 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Відправка...";
       statusBox.className = "status";
 
-      const name = document.getElementById("name").value.trim();
-      const phone = document.getElementById("phone").value.trim();
+      const name = nameInput.value.trim();
+      if (name.length < 2) {
+        return showError("Введіть коректне ім'я та прізвище.", nameInput);
+      }
+
+      const normalizedPhone = normalizeAndValidatePhone(phoneInput.value.trim());
+      if (!normalizedPhone) {
+        return showError("Введіть коректний номер телефону (+380XXXXXXXXX або 0XXXXXXXXX).", phoneInput);
+      }
+
       const delivery = deliverySelect.value;
-      const city = cityInput.value.trim();
-      const branch = delivery === "Нова Пошта"
-        ? branchInput.value.trim()
-        : ukrBranchInput.value.trim();
+      let finalCity = cityInput.value.trim();
+      let finalBranch = "";
+
+      if (delivery === "Нова Пошта") {
+        if (!currentCityRef) {
+          return showError("Місто не знайдено в базі Нової Пошти. Введіть реальну назву міста.", cityInput);
+        }
+        finalCity = cityNameByRef.get(currentCityRef) || finalCity;
+
+        const typedBranch = branchInput.value.trim();
+        const exactMatch = currentWarehouses.find(
+          (w) => (w.Description || "").toLowerCase() === typedBranch.toLowerCase()
+        );
+        if (!selectedWarehouseDesc && !exactMatch) {
+          return showError("Оберіть реальне відділення або поштомат зі списку.", branchInput);
+        }
+        finalBranch = selectedWarehouseDesc || exactMatch.Description;
+      } else {
+        if (finalCity.length < 2 || !/[а-яіїєґa-z]/i.test(finalCity)) {
+          return showError("Введіть коректну назву міста.", cityInput);
+        }
+        finalBranch = ukrBranchInput.value.trim();
+        if (finalBranch.length < 2 || !/\d/.test(finalBranch)) {
+          return showError("Введіть коректний індекс або номер відділення Укрпошти.", ukrBranchInput);
+        }
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Відправка...";
 
       try {
         const res = await fetch(ORDER_API_URL, {
@@ -457,9 +529,9 @@
           body: JSON.stringify({
             product: PRODUCT_NAME,
             name,
-            phone,
+            phone: normalizedPhone,
             delivery,
-            address: city + ", " + branch
+            address: finalCity + ", " + finalBranch
           })
         });
 
@@ -472,6 +544,7 @@
         statusBox.textContent = "Дякуємо! Замовлення прийнято, скоро зв'яжемося з вами.";
         form.reset();
         currentCityRef = "";
+        selectedWarehouseDesc = "";
         currentWarehouses = [];
         closeBranchDropdown();
         branchHint.textContent = "Спочатку введіть місто";
