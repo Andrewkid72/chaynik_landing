@@ -1,28 +1,59 @@
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).end();
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
 
-  const { name, phone, delivery, address, product } = req.body;
+  const token = process.env.BOT_TOKEN;
+  const chatId = process.env.CHAT_ID;
 
-  const text =
-    `🛒 Нове замовлення (Baza Domu)!\n` +
-    `📦 Товар: ${product}\n` +
-    `👤 Ім'я: ${name}\n` +
-    `📞 Телефон: ${phone}\n` +
-    `🚚 Доставка: ${delivery}\n` +
-    `📍 Адреса: ${address}`;
+  if (!token || !chatId) {
+    return res.status(500).json({ ok: false, error: "Missing BOT_TOKEN or CHAT_ID" });
+  }
 
-  const tgRes = await fetch(
-    `https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`,
-    {
+  let body = req.body;
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      body = {};
+    }
+  }
+
+  const { product, name, phone, delivery, address } = body || {};
+
+  const text = [
+    "Нове замовлення (Baza Domu)",
+    "Товар: " + (product || "-"),
+    "Ім'я: " + (name || "-"),
+    "Телефон: " + (phone || "-"),
+    "Доставка: " + (delivery || "-"),
+    "Адреса: " + (address || "-")
+  ].join("\n");
+
+  try {
+    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        chat_id: process.env.CHAT_ID,
+        chat_id: String(chatId).trim(),
         text
       })
-    }
-  );
+    });
 
-  if (!tgRes.ok) return res.status(500).json({ ok: false });
-  return res.status(200).json({ ok: true });
+    const tgData = await tgRes.json().catch(() => ({}));
+
+    if (!tgRes.ok || !tgData.ok) {
+      return res.status(500).json({
+        ok: false,
+        error: tgData.description || `Telegram HTTP ${tgRes.status}`
+      });
+    }
+
+    return res.status(200).json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      error: err?.message || "Server error"
+    });
+  }
 }
