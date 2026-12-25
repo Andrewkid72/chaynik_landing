@@ -22,12 +22,13 @@ export default async function handler(req, res) {
   const { product, name, phone, delivery, address } = body || {};
 
   const text = [
-    "Нове замовлення (Baza Domu)",
-    "Товар: " + (product || "-"),
-    "Ім'я: " + (name || "-"),
-    "Телефон: " + (phone || "-"),
-    "Доставка: " + (delivery || "-"),
-    "Адреса: " + (address || "-")
+    "🛒 <b>Нове замовлення · Baza Domu</b>",
+    "━━━━━━━━━━━━━━━━━━━━",
+    `☕ <b>Товар:</b> ${escapeHtml(product || "-")}`,
+    `👤 <b>Ім'я:</b> ${escapeHtml(name || "-")}`,
+    `📞 <b>Телефон:</b> ${escapeHtml(phone || "-")}`,
+    `🚚 <b>Доставка:</b> ${escapeHtml(delivery || "-")}`,
+    `📍 <b>Адреса:</b> ${escapeHtml(address || "-")}`
   ].join("\n");
 
   try {
@@ -36,7 +37,8 @@ export default async function handler(req, res) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: String(chatId).trim(),
-        text
+        text,
+        parse_mode: "HTML"
       })
     });
 
@@ -55,4 +57,12 @@ export default async function handler(req, res) {
       error: err?.message || "Server error"
     });
   }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
