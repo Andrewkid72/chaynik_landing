@@ -109,7 +109,11 @@
     .review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
     .review-author { font-weight: 700; color: #111; }
     .review-meta { color: #6b7280; font-size: 12px; }
-    .review-stars { color: #f59e0b; font-size: 13px; letter-spacing: 1px; margin-bottom: 6px; }
+    .review-rating-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .review-stars { display: inline-flex; align-items: center; gap: 1px; color: #f59e0b; font-size: 13px; letter-spacing: 1px; }
+    .star-half { position: relative; display: inline-block; color: #d1d5db; }
+    .star-half::before { content: "★"; position: absolute; left: 0; top: 0; width: 50%; overflow: hidden; color: #f59e0b; }
+    .review-score { font-size: 12px; font-weight: 600; color: #6b7280; }
     .review-text { font-size: 13.5px; color: #333; line-height: 1.4; }
     .review-photo { margin-top: 8px; width: 92px; height: 92px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; display: block; }
 
@@ -239,17 +243,23 @@
             <span class="review-author">Олена М.</span>
             <span class="review-meta">Київ · 2 тижні користування</span>
           </div>
-          <div class="review-stars">★★★★★</div>
-          <div class="review-text">Дуже зручний термометр — під дитячу суміш і зелений чай не треба вгадувати температуру. Нагріває повний літр швидко, запаху пластику не було.</div>
+          <div class="review-rating-row">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-score">5.0 / 5</span>
+          </div>
+          <div class="review-text">Дуже зручний термометр — під дитячу суміш і зелений чай не треба вгадувати температуру, ще й зручно заварювати желатин без перегріву. Нагріває повний літр швидко, запаху пластику не було.</div>
           <img src="img/review1.jpg?v=1" alt="Відгук покупця Олена — чайник на кухні" class="review-photo" onerror="this.style.display='none'" />
         </div>
 
         <div class="review-card">
           <div class="review-head">
             <span class="review-author">Андрій К.</span>
-            <span class="review-meta">Харків · Нова Пошта</span>
+            <span class="review-meta">Харків · 1 тиждень користування</span>
           </div>
-          <div class="review-stars">★★★★★</div>
+          <div class="review-rating-row">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-score">5.0 / 5</span>
+          </div>
           <div class="review-text">Забрав на наступний день, на пошті все перевірив. Виглядає добротно, сірий колір матовий, сліди від пальців майже не видно.</div>
           <img src="img/review2.jpg?v=1" alt="Відгук покупця Андрій — розпакування чайника" class="review-photo" onerror="this.style.display='none'" />
         </div>
@@ -259,8 +269,11 @@
             <span class="review-author">Ірина В.</span>
             <span class="review-meta">Львів · 1 місяць користування</span>
           </div>
-          <div class="review-stars">★★★★★</div>
-          <div class="review-text">Кнопка на ручці не люфтить, кришка відкривається плавно. Підставка крутиться на 360°, шумить помірно як для такої потужності.</div>
+          <div class="review-rating-row">
+            <span class="review-stars">★★★★<span class="star-half">★</span></span>
+            <span class="review-score">4.5 / 5</span>
+          </div>
+          <div class="review-text">Кнопка на ручці не люфтить, кришка відкривається плавно, підставка крутиться на 360°. Дрібний нюанс — шкала термометра трохи відблискує під прямим світлом.</div>
         </div>
       </div>
 
